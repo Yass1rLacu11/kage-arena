@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KAGE ARENA — Juego de Lucha 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #070a14;
+      --bg-card: rgba(16, 22, 42, 0.82);
+      --crimson: #e6192e;
+      --cyan: #00f0ff;
+      --violet: #a855f7;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Rajdhani', system-ui, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(230, 25, 46, 0.16), transparent 35%),
+        radial-gradient(circle at 85% 20%, rgba(0, 240, 255, 0.12), transparent 35%),
+        linear-gradient(180deg, #0b1024 0%, #060811 100%);
+      color: var(--text);
+      overflow-x: hidden;
+      line-height: 1.5;
+    }
+
+    /* NAVBAR */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.9rem 5%;
+      background: rgba(7, 10, 20, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Orbitron', sans-serif;
+      font-weight: 900;
+      font-size: 1.35rem;
+      letter-spacing: 3px;
+      color: #fff;
+      text-decoration: none;
+    }
+    .logo span { color: var(--crimson); }
+    .nav-links { display: flex; gap: 1.5rem; flex-wrap: wrap; }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      transition: color 0.2s, text-shadow 0.2s;
+    }
+    .nav-links a:hover { color: var(--cyan); text-shadow: 0 0 10px rgba(0, 240, 255, 0.6); }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 4rem 1.5rem 2.5rem;
+      max-width: 980px;
+      margin: 0 auto;
+    }
+    .badge {
+      display: inline-block;
+      padding: 0.3rem 1rem;
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      background: rgba(0, 240, 255, 0.08);
+      color: var(--cyan);
+      border-radius: 999px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+    }
+    .hero h1 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(2.8rem, 7vw, 4.8rem);
+      font-weight: 900;
+      letter-spacing: 5px;
+      text-transform: uppercase;
+      background: linear-gradient(90deg, #ffffff 0%, #93c5fd 50%, #e6192e 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 25px rgba(230, 25, 46, 0.35));
+    }
+    .hero-img {
+      width: 100%;
+      max-width: 780px;
+      border-radius: 12px;
+      margin: 1.5rem auto 1rem;
+      display: block;
+      border: 1.5px solid rgba(0, 240, 255, 0.5);
+      box-shadow: 0 0 28px rgba(0, 240, 255, 0.25);
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.2rem;
+      max-width: 700px;
+      margin: 1rem auto 2rem;
+    }
+
+    /* BOTONES GENERALES */
+    .btn-group { display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap; }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 1.7rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.88rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      text-decoration: none;
+      color: #fff;
+      border-radius: 4px;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--crimson), #b91c1c);
+      box-shadow: 0 0 20px rgba(230, 25, 46, 0.45);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 30px rgba(230, 25, 46, 0.8);
+    }
+    .btn-neon-outline {
+      background: transparent;
+      color: var(--cyan);
+      border: 1.5px solid var(--cyan);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.15);
+    }
+    .btn-neon-outline:hover {
+      background: rgba(0, 240, 255, 0.12);
+      box-shadow: 0 0 22px rgba(0, 240, 255, 0.45);
+      transform: translateY(-2px);
+    }
+
+    /* CONTENEDOR PRINCIPAL */
+    .container { max-width: 1150px; margin: 0 auto; padding: 0 1.25rem 4rem; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 2rem;
+      margin-bottom: 2.5rem;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+    }
+    .section-title {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .section-title::before {
+      content: "";
+      width: 6px;
+      height: 24px;
+      background: linear-gradient(180deg, var(--crimson), var(--cyan));
+      border-radius: 4px;
+    }
+
+    /* PANTALLA DE CARGA DEL JUEGO (ESTILO NEON) */
+    .game-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #0d0822;
+      border: 1.5px solid var(--cyan);
+      box-shadow: 0 0 26px rgba(0, 240, 255, 0.22), inset 0 0 40px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+    .game-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+      background: radial-gradient(circle at center, rgba(22, 16, 56, 0.92) 0%, #0b071c 100%);
+      z-index: 2;
+      transition: opacity 0.35s ease;
+    }
+    .game-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .game-overlay h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.5rem, 3.2vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #ffffff;
+      margin-bottom: 0.6rem;
+    }
+    .game-overlay p {
+      color: #94a3b8;
+      font-size: 1.05rem;
+      margin-bottom: 1.6rem;
+    }
+    .btn-load-game {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 0.95rem 2.2rem;
+      border: none;
+      border-radius: 3px;
+      background: var(--cyan);
+      color: #050a14;
+      cursor: pointer;
+      box-shadow: 0 0 25px rgba(0, 240, 255, 0.65);
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+    .btn-load-game:hover {
+      transform: scale(1.05);
+      background: #4ef6ff;
+      box-shadow: 0 0 38px rgba(0, 240, 255, 0.95);
+    }
+    .game-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+      background: #000;
+    }
+    .game-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin-top: 1.25rem;
+    }
+
+    /* SELECTOR INTERACTIVO DE LUCHADORES */
+    .roster-tabs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+    .roster-btn {
+      padding: 0.9rem;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--muted);
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+      text-transform: uppercase;
+    }
+    .roster-btn:hover { color: #fff; border-color: rgba(255,255,255,0.35); transform: translateY(-2px); }
+    .roster-btn.active {
+      color: #fff;
+      background: rgba(230, 25, 46, 0.2);
+      border-color: var(--crimson);
+      box-shadow: 0 0 18px rgba(230, 25, 46, 0.35);
+    }
+    .fighter-panel {
+      background: rgba(7, 10, 20, 0.65);
+      border-left: 4px solid #c084fc;
+      border-radius: 8px;
+      padding: 1.5rem;
+      transition: border-color 0.3s;
+    }
+    .fighter-panel h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.4rem;
+      margin-bottom: 0.4rem;
+    }
+    .fighter-tag {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.2rem 0.7rem;
+      border-radius: 4px;
+      background: rgba(255,255,255,0.08);
+      margin-bottom: 0.8rem;
+    }
+    .fighter-panel p { color: #cbd5e1; font-size: 1.1rem; }
+
+    /* CONTROLES */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.5rem;
+    }
+    .ctrl-box {
+      background: rgba(7, 10, 20, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem;
+    }
+    .ctrl-box h3 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.05rem;
+      color: var(--cyan);
+      margin-bottom: 1rem;
+      letter-spacing: 1px;
+    }
+    .ctrl-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      font-size: 1.05rem;
+    }
+    .ctrl-row:last-child { border-bottom: none; }
+    kbd {
+      background: #1e293b;
+      border: 1px solid #475569;
+      border-bottom: 3px solid #0f172a;
+      border-radius: 6px;
+      padding: 0.2rem 0.65rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.8rem;
+      color: #fff;
+      transition: all 0.15s;
+    }
+    .ctrl-row:hover kbd {
+      border-color: var(--cyan);
+      color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.4);
+    }
+
+    /* VIDEO */
+    .video-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #000;
+    }
+    .video-wrap iframe { width: 100%; height: 100%; border: none; }
+
+    /* FEATURES / TECH */
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .tech-item {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem;
+    }
+    .tech-item strong { color: var(--cyan); display: block; margin-bottom: 0.3rem; font-size: 1.05rem; }
+    .tech-item span { color: var(--muted); font-size: 0.95rem; }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      border-top: 1px solid var(--border);
+      background: rgba(5, 7, 15, 0.9);
+      color: var(--muted);
+    }
+    .team-names {
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.1rem;
+      margin: 0.5rem 0;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVEGACIÓN -->
+  <nav>
+    <a href="#" class="logo">KAGE <span>ARENA</span></a>
+    <div class="nav-links">
+      <a href="#jugar">Jugar</a>
+      <a href="#luchadores">Luchadores</a>
+      <a href="#controles">Controles</a>
+      <a href="#trailer">Tráiler</a>
+      <a href="#gdd">GDD</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="badge">Unity 6 (URP) • WebGL • 3D Arena Fighter</div>
+    <h1>KAGE ARENA</h1>
+    <img src="portada.png" alt="Captura de Kage Arena" class="hero-img" />
+    <p>
+      Duelos 1 vs 1 en tres arenas nocturnas. Domina cadenas de combos, bloqueos, contraataques,
+      esquives con i-frames y desata tu Ultimate contra la IA o en modo local.
+    </p>
+    <div class="btn-group">
+      <a href="#jugar" class="btn btn-primary">▶ Ir al Juego</a>
+      <a href="#trailer" class="btn btn-neon-outline">🎬 Ver Tráiler</a>
+      <a href="GDD_Kage_Arena.pdf" download class="btn btn-neon-outline">📄 Descargar GDD (PDF)</a>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. JUEGO WEBGL CON PANTALLA DE CARGA -->
+    <section id="jugar" class="card">
+      <p style="color: var(--muted); margin-bottom: 1rem; font-size: 1.05rem;">
+        Juego de lucha 3D en arena. Elige a tu luchador, domina combos y desata tu Ultimate.
+      </p>
+
+      <div class="game-stage">
+        <div id="gameOverlay" class="game-overlay">
+          <h3>KAGE ARENA</h3>
+          <p>Pulsa para cargar el juego (Unity WebGL)</p>
+          <button class="btn-load-game" onclick="loadGame()">▶ CARGAR JUEGO</button>
+        </div>
+        <iframe id="gameFrame" class="game-iframe" src="about:blank" allowfullscreen></iframe>
+      </div>
+
+      <div class="game-actions">
+        <button class="btn btn-neon-outline" onclick="openFullscreen()">PANTALLA COMPLETA</button>
+        <a class="btn btn-neon-outline" href="game/index.html" target="_blank">ABRIR EN PESTAÑA NUEVA</a>
+      </div>
+    </section>
+
+    <!-- 2. LUCHADORES INTERACTIVOS -->
+    <section id="luchadores" class="card">
+      <h2 class="section-title">Elige tu Luchador</h2>
+      <div class="roster-tabs">
+        <button class="roster-btn active" onclick="selectFighter('juno', this)">Juno</button>
+        <button class="roster-btn" onclick="selectFighter('dva', this)">D.Va + Tokki</button>
+        <button class="roster-btn" onclick="selectFighter('ada', this)">Ada Wong</button>
+        <button class="roster-btn" onclick="selectFighter('a2', this)">A2</button>
+      </div>
+      <div id="fighterPanel" class="fighter-panel">
+        <h3 id="fName">Juno</h3>
+        <div id="fTag" class="fighter-tag" style="color: #c084fc;">Personaje Principal (Blender 5.2.5) • Control a Distancia</div>
+        <p id="fDesc">
+          Combatiente ágil preparada y adaptada en Blender. Su Ultimate <strong>Torpedos Pulsar</strong>
+          lanza 5 proyectiles luminosos teledirigidos que persiguen al oponente e impactan en cadena.
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. CONTROLES -->
+    <section id="controles" class="card">
+      <h2 class="section-title">Controles del Combate</h2>
+      <div class="controls-grid">
+        <div class="ctrl-box">
+          <h3>Jugador 1 (J1)</h3>
+          <div class="ctrl-row"><span>Movimiento</span><kbd>W A S D</kbd></div>
+          <div class="ctrl-row"><span>Ataque Ligero (Puño / Patada)</span><kbd>F</kbd></div>
+          <div class="ctrl-row"><span>Ataque Pesado (Rompe Bloqueo)</span><kbd>G</kbd></div>
+          <div class="ctrl-row"><span>Defensa / Bloqueo</span><kbd>H</kbd></div>
+          <div class="ctrl-row"><span>Dash (Esquive con i-frames)</span><kbd>Shift Izq</kbd></div>
+          <div class="ctrl-row"><span>Ultimate (100% Energía)</span><kbd>T</kbd></div>
+        </div>
+        <div class="ctrl-box">
+          <h3>Jugador 2 (J2)</h3>
+          <div class="ctrl-row"><span>Movimiento</span><kbd>↑ ↓ ← →</kbd></div>
+          <div class="ctrl-row"><span>Ataque Ligero (Puño / Patada)</span><kbd>,</kbd></div>
+          <div class="ctrl-row"><span>Ataque Pesado (Rompe Bloqueo)</span><kbd>.</kbd></div>
+          <div class="ctrl-row"><span>Defensa / Bloqueo</span><kbd>/</kbd></div>
+          <div class="ctrl-row"><span>Dash (Esquive con i-frames)</span><kbd>Shift Der</kbd></div>
+          <div class="ctrl-row"><span>Ultimate (100% Energía)</span><kbd>'</kbd></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. TRÁILER OFICIAL -->
+    <section id="trailer" class="card">
+      <h2 class="section-title">Tráiler Oficial</h2>
+      <div class="video-wrap">
+        <iframe
+        src="https://www.youtube.com/embed/018s2ey-UyY"
+        title="Tráiler Oficial Kage Arena"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen>
+      </iframe>
+      </div>
+    </section>
+
+    <!-- 5. DOCUMENTACIÓN GDD -->
+    <section id="gdd" class="card">
+      <h2 class="section-title">Documentación Técnica (GDD)</h2>
+      <div class="tech-grid">
+        <div class="tech-item">
+          <strong>IA Autónoma (BotBrain)</strong>
+          <span>3 niveles de dificultad (Easy, Normal, Hard) con máquina de intenciones y esquive de Ultimates.</span>
+        </div>
+        <div class="tech-item">
+          <strong>Sensores (Trigger &amp; Raycast)</strong>
+          <span>Zona central de recarga por <em>OnTriggerEnter</em> y detección frontal de presión con <em>Physics.Raycast</em>.</span>
+        </div>
+        <div class="tech-item">
+          <strong>Arte 3D &amp; Shaders URP</strong>
+          <span>Personaje Juno trabajado en Blender, 3 arenas nocturnas, shader Outline y partículas aditivas.</span>
+        </div>
+      </div>
+      <div class="btn-group" style="justify-content: flex-start;">
+        <a href="GDD_Kage_Arena.pdf" download class="btn btn-primary">⬇ Descargar GDD Final (PDF)</a>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>EQUIPO DE DESARROLLO — GAME DEVELOPMENT (EVALUACIÓN FINAL 2026)</p>
+    <div class="team-names">
+      Oliver Yassir Paucara Mamani • Ludwing Leonel Cuba Condori • Danilo Alejandro Ariñez Sanchez
+    </div>
+    <p style="font-size: 0.85rem; margin-top: 0.4rem;">Desarrollado en Unity 6 (URP) &amp; Blender 5.2.5 LTS</p>
+  </footer>
+
+  <script>
+    let gameLoaded = false;
+
+    function loadGame() {
+      if (gameLoaded) return;
+      gameLoaded = true;
+      document.getElementById('gameFrame').src = 'game/index.html';
+      document.getElementById('gameOverlay').classList.add('hidden');
+    }
+
+    function openFullscreen() {
+      if (!gameLoaded) loadGame();
+      const iframe = document.getElementById('gameFrame');
+      if (iframe.requestFullscreen) iframe.requestFullscreen();
+      else if (iframe.webkitRequestFullscreen) iframe.webkitRequestFullscreen();
+    }
+
+    const fighters = {
+      juno: {
+        name: "Juno",
+        tag: "Personaje Principal (Blender 5.2.5) • Control a Distancia",
+        color: "#c084fc",
+        desc: "Combatiente ágil preparada y adaptada en Blender. Su Ultimate <strong>Torpedos Pulsar</strong> lanza 5 proyectiles luminosos teledirigidos que persiguen al oponente e impactan en cadena."
+      },
+      dva: {
+        name: "D.Va (+ Mecha Tokki)",
+        tag: "Movilidad & Explosión en Área",
+        color: "#f472b6",
+        desc: "Acompañada por su mecha <strong>Tokki</strong> estacionado de forma estática detrás de su esquina. Su Ultimate <strong>Autodestrucción</strong> carga energía y detona una onda expansiva de alto daño."
+      },
+      ada: {
+        name: "Ada Wong",
+        tag: "Precisión Táctica & Medio Alcance",
+        color: "#e6192e",
+        desc: "Especialista en combate táctico. Su Ultimate <strong>Gancho Carmesí</strong> dispara un gancho de energía que atrapa al rival, lo atrae hacia ella y remata con una patada devastadora."
+      },
+      a2: {
+        name: "A2",
+        tag: "Alta Presión & Corto Alcance",
+        color: "#00f0ff",
+        desc: "Combatiente ofensiva veloz. Su Ultimate <strong>Tajo Nocturno</strong> ejecuta una embestida con estela luminosa seguida de una ráfaga de tres cortes consecutivos."
+      }
+    };
+
+    function selectFighter(id, btn) {
+      document.querySelectorAll('.roster-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const f = fighters[id];
+      const panel = document.getElementById('fighterPanel');
+      panel.style.borderLeftColor = f.color;
+      document.getElementById('fName').textContent = f.name;
+      const tag = document.getElementById('fTag');
+      tag.textContent = f.tag;
+      tag.style.color = f.color;
+      document.getElementById('fDesc').innerHTML = f.desc;
+    }
+  </script>
+</body>
+</html>
